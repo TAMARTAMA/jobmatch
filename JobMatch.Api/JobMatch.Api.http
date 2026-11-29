@@ -37,3 +37,12 @@ POST {{host}}/api/JobPostings/1/analyze
 
 ###
 GET {{host}}/api/JobPostings/1/skills
+
+### התאמה
+POST {{host}}/api/Matches
+Content-Type: application/json
+
+{ "jobPostingId": 3, "resumeId": 1 }
+
+### היסטוריה
+GET {{host}}/api/Matches?jobPostingId=3

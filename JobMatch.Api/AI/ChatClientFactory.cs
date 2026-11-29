@@ -1,7 +1,7 @@
 using System.ClientModel;
 using Microsoft.Extensions.AI;
 using OpenAI;
-
+using System.ClientModel.Primitives;
 namespace JobMatch.Api.AI;
 
 public static class ChatClientFactory
@@ -22,7 +22,9 @@ public static class ChatClientFactory
                     new OpenAIClientOptions
                     {
                         Endpoint = new Uri(config["AI:Endpoint"]
-                            ?? throw new InvalidOperationException("Missing AI:Endpoint"))
+                            ?? throw new InvalidOperationException("Missing AI:Endpoint")),
+                        NetworkTimeout = TimeSpan.FromSeconds(60),
+                        RetryPolicy = new ClientRetryPolicy(maxRetries: 1)
                     })
                 .GetChatClient(model)
                 .AsIChatClient(),

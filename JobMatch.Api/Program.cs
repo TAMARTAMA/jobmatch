@@ -22,7 +22,8 @@ builder.Services.AddCors(options =>
 builder.Services.AddSingleton<IChatClient>(sp =>
     ChatClientFactory.Create(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<JobAnalyzerAgent>();
-
+builder.Services.AddScoped<MatchTools>();
+builder.Services.AddScoped<MatcherAgent>();
 var app = builder.Build();
 
 app.UseCors("Angular");
