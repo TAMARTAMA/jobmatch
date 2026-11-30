@@ -1,6 +1,6 @@
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
-using System.ClientModel;
+
 namespace JobMatch.Api.Agents;
 
 public class MatcherAgent
@@ -21,8 +21,10 @@ public class MatcherAgent
                 3. Score from 0 to 100: mostly by required skills, less by nice-to-have skills
                    and years of experience.
                 4. Call SaveMatchResult exactly once.
-                5. Return the result. Skill names in English. Summary in Hebrew, two or three
-                   short sentences, ending with the one skill worth learning first.
+                5. After saving, answer with ONLY one JSON object. No markdown, no text before or after it:
+                   {"score":70,"matchedSkills":["C#"],"missingSkills":["Angular"],"summary":"..."}
+                   Skill names in English. Summary in Hebrew, two or three short sentences,
+                   ending with the one skill worth learning first.
                 """,
             tools:
             [
@@ -32,29 +34,11 @@ public class MatcherAgent
             ]);
     }
 
-    public async Task<MatchReport> MatchAsync(
-        int jobPostingId,
-        int resumeId)
+    public async Task<MatchReport> MatchAsync(int jobPostingId, int resumeId)
     {
-        try
-        {
-            AgentResponse<MatchReport> response =
-                await agent.RunAsync<MatchReport>(
-                    $"Match job posting {jobPostingId} with resume {resumeId}.");
+        var response = await agent.RunAsync(
+            $"Match job posting {jobPostingId} with resume {resumeId}.");
 
-            return response.Result;
-        }
-        catch (ClientResultException ex)
-        {
-            var rawResponse = ex.GetRawResponse();
-
-            Console.WriteLine("===== GEMINI API ERROR =====");
-            Console.WriteLine($"Status: {ex.Status}");
-            Console.WriteLine($"Message: {ex.Message}");
-            Console.WriteLine($"Response: {rawResponse?.Content}");
-            Console.WriteLine("============================");
-
-            throw;
-        }
+        return AgentJson.Parse<MatchReport>(response.Text);
     }
 }
