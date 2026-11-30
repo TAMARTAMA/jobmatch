@@ -19,13 +19,15 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod()));
 
-builder.Services.AddSingleton<IChatClient>(sp =>
-    ChatClientFactory.Create(sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<IChatClient>(sp => ChatClientFactory.Create(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<JobAnalyzerAgent>();
 builder.Services.AddScoped<MatchTools>();
 builder.Services.AddScoped<MatcherAgent>();
+
 var app = builder.Build();
 
+app.Logger.LogInformation("AI provider {Provider}, model {Model}, endpoint {Endpoint}",
+    app.Configuration["AI:Provider"], app.Configuration["AI:Model"], app.Configuration["AI:Endpoint"]);
 app.UseCors("Angular");
 
 if (app.Environment.IsDevelopment())
