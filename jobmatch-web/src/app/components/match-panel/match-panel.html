@@ -1,0 +1,52 @@
+<p>match-panel works!</p>
+<section class="panel">
+    <h2>התאמה לקורות חיים</h2>
+  
+    @if (resumes().length) {
+      <div class="row">
+        <select [(ngModel)]="selectedResumeId">
+          @for (r of resumes(); track r.id) {
+            <option [ngValue]="r.id">{{ r.title }}</option>
+          }
+        </select>
+        <button (click)="run()" [disabled]="running()">
+          {{ running() ? 'הסוכן בודק...' : 'בדיקת התאמה' }}
+        </button>
+      </div>
+    } @else {
+      <p class="meta">אין עדיין קורות חיים. הוסיפי קודם בדף קורות החיים.</p>
+    }
+  
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  
+    @if (report(); as r) {
+      <div class="report">
+        <div class="score">{{ r.score }}</div>
+        <p>{{ r.summary }}</p>
+        <h3>יש לך</h3>
+        <div class="chips">
+          @for (s of r.matchedSkills; track s) { <span class="chip ok">{{ s }}</span> }
+        </div>
+        <h3>חסר</h3>
+        <div class="chips">
+          @for (s of r.missingSkills; track s) { <span class="chip">{{ s }}</span> }
+          @empty { <span class="meta">לא חסר כלום</span> }
+        </div>
+      </div>
+    }
+  
+    @if (history().length) {
+      <h3>התאמות קודמות</h3>
+      <table>
+        @for (m of history(); track m.id) {
+          <tr>
+            <td>{{ m.resumeTitle }}</td>
+            <td><strong>{{ m.score }}</strong></td>
+            <td class="meta">{{ m.createdAt | date: 'dd/MM HH:mm' }}</td>
+          </tr>
+        }
+      </table>
+    }
+  </section>

@@ -5,8 +5,11 @@ import { JobPostings } from '../../services/job-postings';
 import { JobPosting } from '../../models/job-posting';
 import { JobAnalysis, JobSkill } from '../../models/job-analysis';
 import { HttpErrorResponse } from '@angular/common/http';
+
+import { MatchPanel } from '../../components/match-panel/match-panel';
+
 @Component({
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, MatchPanel],
   selector: 'app-job-detail',
   styleUrl: './job-detail.css',
   templateUrl: './job-detail.html',

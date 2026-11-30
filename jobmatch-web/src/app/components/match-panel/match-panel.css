@@ -1,0 +1,11 @@
+.panel { background: white; padding: 16px; border-radius: 8px; border: 1px solid #e5e7eb; margin: 16px 0; }
+.row { display: flex; gap: 8px; }
+.report { border-top: 1px solid #e5e7eb; margin-top: 12px; padding-top: 12px; }
+.score { font-size: 2rem; font-weight: bold; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: #fee2e2; border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
+.chip.ok { background: #dcfce7; }
+.meta { color: #6b7280; }
+.error { color: #b91c1c; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 4px 8px; border-bottom: 1px solid #f3f4f6; }
