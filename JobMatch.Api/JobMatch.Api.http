@@ -46,3 +46,18 @@ Content-Type: application/json
 
 ### היסטוריה
 GET {{host}}/api/Matches?jobPostingId=3
+
+### 1. embeddings לכל מה שכבר שמור (פעם אחת)
+POST {{host}}/api/Search/reindex
+
+### 2. חיפוש לפי משמעות
+GET {{host}}/api/Search/jobs?q=backend%20developer%20with%20AI&top=3
+
+### 3. משרות לקורות חיים 1
+GET {{host}}/api/Search/resumes/1/jobs
+
+### 4. שאלה על המשרות (RAG)
+POST {{host}}/api/Search/ask
+Content-Type: application/json
+
+{ "question": "Which jobs require Angular, and what else do they require?" }

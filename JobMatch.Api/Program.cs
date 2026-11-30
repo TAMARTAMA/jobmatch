@@ -20,14 +20,20 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod()));
 
 builder.Services.AddSingleton<IChatClient>(sp => ChatClientFactory.Create(sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(sp =>
+    ChatClientFactory.CreateEmbeddingGenerator(sp.GetRequiredService<IConfiguration>()));
+
 builder.Services.AddSingleton<JobAnalyzerAgent>();
 builder.Services.AddScoped<MatchTools>();
 builder.Services.AddScoped<MatcherAgent>();
+builder.Services.AddScoped<EmbeddingIndexer>();
+builder.Services.AddScoped<SemanticSearch>();
+builder.Services.AddSingleton<JobsQaAgent>();
 
 var app = builder.Build();
 
-app.Logger.LogInformation("AI provider {Provider}, model {Model}, endpoint {Endpoint}",
-    app.Configuration["AI:Provider"], app.Configuration["AI:Model"], app.Configuration["AI:Endpoint"]);
+app.Logger.LogInformation("AI provider {Provider}, model {Model}, embeddings {EmbeddingModel}",
+    app.Configuration["AI:Provider"], app.Configuration["AI:Model"], app.Configuration["AI:EmbeddingModel"]);
 app.UseCors("Angular");
 
 if (app.Environment.IsDevelopment())

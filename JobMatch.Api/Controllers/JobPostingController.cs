@@ -4,7 +4,7 @@ using JobMatch.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using JobMatch.Api.Agents;
-
+using JobMatch.Api.AI;
 namespace JobMatch.Api.Controllers;
 
 [ApiController]
@@ -26,7 +26,7 @@ public class JobPostingsController(JobMatchDbContext db, ILogger<JobPostingsCont
     }
 
     [HttpPost]
-    public async Task<ActionResult<JobPostingDto>> Create(CreateJobPostingDto dto)
+    public async Task<ActionResult<JobPostingDto>> Create(CreateJobPostingDto dto, [FromServices] EmbeddingIndexer indexer)
     {
         var job = new JobPosting
         {
@@ -38,6 +38,7 @@ public class JobPostingsController(JobMatchDbContext db, ILogger<JobPostingsCont
         };
         db.JobPostings.Add(job);
         await db.SaveChangesAsync();
+        await indexer.TryIndexJobAsync(job);
         return CreatedAtAction(nameof(GetById), new { id = job.Id }, ToDto(job));
     }
 
@@ -56,13 +57,14 @@ public class JobPostingsController(JobMatchDbContext db, ILogger<JobPostingsCont
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, [FromServices] EmbeddingIndexer indexer)
     {
         var job = await db.JobPostings.FindAsync(id);
         if (job is null) return NotFound();
 
         db.JobPostings.Remove(job);
         await db.SaveChangesAsync();
+        await indexer.RemoveAsync(EmbeddingIndexer.JobSource, id);
         return NoContent();
     }
 

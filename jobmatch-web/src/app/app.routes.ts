@@ -4,6 +4,7 @@ import { JobForm } from './pages/job-form/job-form';
 import { JobDetail } from './pages/job-detail/job-detail';
 import { ResumeList } from './pages/resume-list/resume-list';
 import { ResumeForm } from './pages/resume-form/resume-form';
+import { SearchPage } from './pages/search-page/search-page';
 
 export const routes: Routes = [
   { path: '', component: JobList },
@@ -12,5 +13,7 @@ export const routes: Routes = [
   { path: 'resumes', component: ResumeList },
   { path: 'resumes/new', component: ResumeForm },
   { path: 'resumes/:id/edit', component: ResumeForm },
+  { path: 'search', component: SearchPage },
+
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,73 @@
+<h1>חיפוש חכם</h1>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (info()) {
+  <p class="info">{{ info() }}</p>
+}
+
+<section class="panel">
+  <h2>חיפוש משרות לפי משמעות</h2>
+  <form class="row" (ngSubmit)="search()">
+    <input name="query" [(ngModel)]="query" placeholder="למשל: פיתוח צד שרת עם בינה מלאכותית" />
+    <button type="submit" [disabled]="busy() !== null">
+      {{ busy() === 'search' ? 'מחפש...' : 'חיפוש' }}
+    </button>
+  </form>
+  @for (h of hits(); track h.id) {
+    <a class="hit" [routerLink]="['/jobs', h.id]">
+      <span>{{ h.title }} @if (h.company) { · {{ h.company }} }</span>
+      <span class="score">{{ h.score | percent: '1.0-0' }}</span>
+    </a>
+  }
+</section>
+
+<section class="panel">
+  <h2>משרות שמתאימות לקורות החיים</h2>
+  @if (resumes().length) {
+    <div class="row">
+      <select name="resume" [(ngModel)]="selectedResumeId">
+        @for (r of resumes(); track r.id) {
+          <option [ngValue]="r.id">{{ r.title }}</option>
+        }
+      </select>
+      <button (click)="recommend()" [disabled]="busy() !== null">
+        {{ busy() === 'recommend' ? 'מחשב...' : 'הצגת משרות' }}
+      </button>
+    </div>
+  } @else {
+    <p class="meta">אין עדיין קורות חיים.</p>
+  }
+  @for (h of recommended(); track h.id) {
+    <a class="hit" [routerLink]="['/jobs', h.id]">
+      <span>{{ h.title }} @if (h.company) { · {{ h.company }} }</span>
+      <span class="score">{{ h.score | percent: '1.0-0' }}</span>
+    </a>
+  }
+</section>
+
+<section class="panel">
+  <h2>שאלה על המשרות השמורות</h2>
+  <form (ngSubmit)="ask()">
+    <textarea name="question" rows="3" [(ngModel)]="question"
+      placeholder="למשל: באילו משרות צריך Angular, ומה עוד דורשים בהן?"></textarea>
+    <button type="submit" [disabled]="busy() !== null">
+      {{ busy() === 'ask' ? 'הסוכן קורא את המשרות...' : 'שאלה' }}
+    </button>
+  </form>
+  @if (answer(); as a) {
+    <p class="answer">{{ a.answer }}</p>
+    <h3>מקורות</h3>
+    @for (s of a.sources; track s.id) {
+      <a class="hit" [routerLink]="['/jobs', s.id]">
+        <span>#{{ s.id }} {{ s.title }}</span>
+        <span class="score">{{ s.score | percent: '1.0-0' }}</span>
+      </a>
+    }
+  }
+</section>
+
+<button class="secondary" (click)="reindex()" [disabled]="busy() !== null">
+  {{ busy() === 'reindex' ? 'מעדכן...' : 'עדכון האינדקס' }}
+</button>

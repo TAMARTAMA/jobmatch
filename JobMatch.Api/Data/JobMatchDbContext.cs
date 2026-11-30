@@ -10,7 +10,7 @@ public class JobMatchDbContext(DbContextOptions<JobMatchDbContext> options) : Db
     public DbSet<Skill> Skills => Set<Skill>();
     public DbSet<JobPostingSkill> JobPostingSkills => Set<JobPostingSkill>();
     public DbSet<MatchResult> MatchResults => Set<MatchResult>();
-
+    public DbSet<DocumentEmbedding> DocumentEmbeddings => Set<DocumentEmbedding>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<JobPosting>(e =>
@@ -36,5 +36,13 @@ public class JobMatchDbContext(DbContextOptions<JobMatchDbContext> options) : Db
 
         modelBuilder.Entity<MatchResult>(e =>
             e.Property(m => m.Score).HasPrecision(5, 2));
+            
+        modelBuilder.Entity<DocumentEmbedding>(e =>
+        {
+            e.Property(d => d.SourceType).HasMaxLength(20);
+            e.Property(d => d.Model).HasMaxLength(100);
+            e.Property(d => d.ContentHash).HasMaxLength(64);
+            e.HasIndex(d => new { d.SourceType, d.SourceId }).IsUnique();
+        });
     }
 }
