@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="48" y1="32" x2="466" y2="486" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#142B55"/>
+      <stop offset="1" stop-color="#101A36"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="137" y1="129" x2="377" y2="384" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#48D7CF"/>
+      <stop offset="1" stop-color="#4A8CFF"/>
+    </linearGradient>
+    <filter id="shadow" x="82" y="85" width="350" height="350" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#050D20" flood-opacity=".32"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="178" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="2"/>
+  <g filter="url(#shadow)">
+    <rect x="117" y="145" width="278" height="222" rx="34" fill="#F7FAFF"/>
+    <path d="M198 145v-19c0-17 14-31 31-31h54c17 0 31 14 31 31v19" stroke="url(#accent)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M117 221h278v31c0 19-15 34-34 34H151c-19 0-34-15-34-34v-31Z" fill="#E5ECF8"/>
+    <path d="M117 225h278" stroke="#C8D4E8" stroke-width="5"/>
+    <path d="M175 192h72" stroke="#19345E" stroke-width="13" stroke-linecap="round"/>
+    <path d="M175 310h88" stroke="#AAB9D0" stroke-width="13" stroke-linecap="round"/>
+    <path d="M175 340h55" stroke="#AAB9D0" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="333" cy="315" r="57" fill="url(#accent)"/>
+    <path d="m307 315 18 18 36-39" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M385 111l7 18 18 7-18 7-7 18-7-18-18-7 18-7 7-18Z" fill="#6DE2D7"/>
+</svg>
