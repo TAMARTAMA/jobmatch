@@ -3,6 +3,8 @@ using JobMatch.Api.Data;
 using JobMatch.Api.AI;
 using JobMatch.Api.Agents;
 using Microsoft.Extensions.AI;
+using JobMatch.Api.Services;
+using JobMatch.Api.Workflow;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +31,10 @@ builder.Services.AddScoped<MatcherAgent>();
 builder.Services.AddScoped<EmbeddingIndexer>();
 builder.Services.AddScoped<SemanticSearch>();
 builder.Services.AddSingleton<JobsQaAgent>();
+builder.Services.AddScoped<JobAnalysisService>();
+builder.Services.AddSingleton<ResumeWriterAgent>();
+builder.Services.AddSingleton<InterviewPrepAgent>();
+builder.Services.AddScoped<ApplicationWorkflow>();
 
 var app = builder.Build();
 

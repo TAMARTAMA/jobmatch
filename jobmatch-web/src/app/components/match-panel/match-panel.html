@@ -8,9 +8,12 @@
             <option [ngValue]="r.id">{{ r.title }}</option>
           }
         </select>
-        <button (click)="run()" [disabled]="running()">
-          {{ running() ? 'הסוכן בודק...' : 'בדיקת התאמה' }}
-        </button>
+        <button (click)="run()" [disabled]="running() || starting()">
+            {{ running() ? 'הסוכן בודק...' : 'בדיקת התאמה' }}
+          </button>
+          <button (click)="startApplication()" [disabled]="running() || starting()">
+            {{ starting() ? 'הסוכנים עובדים, זה לוקח עד דקה...' : 'תהליך הגשה מלא' }}
+          </button>
       </div>
     } @else {
       <p class="meta">אין עדיין קורות חיים. הוסיפי קודם בדף קורות החיים.</p>

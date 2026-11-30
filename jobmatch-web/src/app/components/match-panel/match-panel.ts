@@ -6,6 +6,8 @@ import { Matches } from '../../services/matches';
 import { Resumes } from '../../services/resume';
 import { Resume } from '../../models/resume';
 import { MatchReport, MatchResult } from '../../models/match';
+import { Router } from '@angular/router';
+import { Applications } from '../../services/applications';
 
 @Component({
   selector: 'app-match-panel',
@@ -27,6 +29,24 @@ export class MatchPanel implements OnInit {
   protected running = signal(false);
   protected error = signal<string | null>(null);
 
+  private applicationService = inject(Applications);
+  private router = inject(Router);
+
+  protected starting = signal(false);
+   // שלב 6: מפעיל את כל השרשרת ועובר לדף התהליך
+   startApplication(): void {
+    if (this.selectedResumeId === null) return;
+    this.starting.set(true);
+    this.error.set(null);
+    this.applicationService.start(this.jobId(), this.selectedResumeId).subscribe({
+      next: (run) => this.router.navigate(['/applications', run.id]),
+      error: (err: HttpErrorResponse) => {
+        this.error.set('התהליך נכשל: ' + (err.error?.detail ?? err.message));
+        this.starting.set(false);
+      },
+    });
+  }
+  
   ngOnInit(): void {
     this.resumeService.getAll().subscribe((list) => {
       this.resumes.set(list);

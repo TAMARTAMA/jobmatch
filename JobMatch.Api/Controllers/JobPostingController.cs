@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using JobMatch.Api.Agents;
 using JobMatch.Api.AI;
+using JobMatch.Api.Services;
 namespace JobMatch.Api.Controllers;
 
 [ApiController]
@@ -86,46 +87,19 @@ public class JobPostingsController(JobMatchDbContext db, ILogger<JobPostingsCont
     }
 
     [HttpPost("{id:int}/analyze")]
-    public async Task<ActionResult<JobAnalysis>> Analyze(int id, [FromServices] JobAnalyzerAgent analyzer)
+    public async Task<ActionResult<JobAnalysis>> Analyze(int id, [FromServices] JobAnalysisService analysisService)
     {
         var job = await db.JobPostings.FindAsync(id);
         if (job is null) return NotFound();
 
-        JobAnalysis analysis;
         try
         {
-            analysis = await analyzer.AnalyzeAsync(job.Title, job.Description);
+            return await analysisService.AnalyzeAndSaveAsync(job);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Job analysis failed for job {JobId}", id);
             return Problem(title: "The AI analysis failed", detail: ex.Message, statusCode: 502);
         }
-
-        // מוחקים את הכישורים מניתוח קודם
-        await db.JobPostingSkills.Where(js => js.JobPostingId == id).ExecuteDeleteAsync();
-
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var allSkills = analysis.RequiredSkills.Select(name => (name, isRequired: true))
-            .Concat(analysis.NiceToHaveSkills.Select(name => (name, isRequired: false)));
-
-        foreach (var (name, isRequired) in allSkills)
-        {
-            var clean = name.Trim();
-            if (clean.Length is 0 or > 100 || !seen.Add(clean)) continue;
-
-            var skill = await db.Skills.FirstOrDefaultAsync(s => s.Name == clean)
-                ?? new Skill { Name = clean };
-
-            db.JobPostingSkills.Add(new JobPostingSkill
-            {
-                JobPostingId = id,
-                Skill = skill,
-                IsRequired = isRequired
-            });
-        }
-
-        await db.SaveChangesAsync();
-        return analysis;
-    }   
+    }
 }

@@ -61,3 +61,25 @@ POST {{host}}/api/Search/ask
 Content-Type: application/json
 
 { "question": "Which jobs require Angular, and what else do they require?" }
+
+
+### 1. התחלת תהליך (עד דקה)
+POST {{host}}/api/Applications
+Content-Type: application/json
+
+{ "jobPostingId": 3, "resumeId": 1 }
+
+### 2. מצב התהליך
+GET {{host}}/api/Applications/1
+
+### 3. אישור
+POST {{host}}/api/Applications/1/decision
+Content-Type: application/json
+
+{ "approve": true, "editedResume": null }
+
+### 4. אישור נוסף לאותו תהליך: צריך להחזיר 409
+POST {{host}}/api/Applications/1/decision
+Content-Type: application/json
+
+{ "approve": true, "editedResume": null }

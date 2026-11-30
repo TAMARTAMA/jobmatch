@@ -1,0 +1,91 @@
+@if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  
+  @if (run(); as r) {
+    <a [routerLink]="['/jobs', r.jobPostingId]">→ חזרה למשרה</a>
+    <h1>תהליך הגשה: {{ r.jobTitle }}</h1>
+    <p class="status status-{{ r.status }}">{{ statusLabels[r.status] }}</p>
+  
+    <ol class="steps">
+      @for (s of steps; track s.code) {
+        <li [class.done]="isDone(s.code)" [class.current]="s.code === r.currentStep">
+          {{ s.label }}
+        </li>
+      }
+    </ol>
+  
+    @if (r.status === 'Failed') {
+      <p class="error">הצעד "{{ r.currentStep }}" נכשל: {{ r.error }}</p>
+    }
+  
+    @if (r.matchScore !== null) {
+      <section class="panel">
+        <h2>התאמה: {{ r.matchScore }}</h2>
+        <p>{{ r.matchSummary }}</p>
+      </section>
+    }
+  
+    @if (r.status === 'WaitingForApproval') {
+      <section class="panel">
+        <h2>השינויים שהסוכן מציע</h2>
+        <table>
+          <tr><th>חלק</th><th>לפני</th><th>אחרי</th><th>למה</th></tr>
+          @for (c of r.changes; track $index) {
+            <tr>
+              <td>{{ c.section }}</td>
+              <td class="before">{{ c.before }}</td>
+              <td class="after">{{ c.after }}</td>
+              <td>{{ c.reason }}</td>
+            </tr>
+          }
+        </table>
+      </section>
+  
+      <section class="panel">
+        <h2>קורות החיים: המקור מול ההצעה</h2>
+        <p class="meta">אפשר לערוך את ההצעה לפני האישור. המקור לא משתנה: נוצרים קורות חיים חדשים.</p>
+        <div class="compare">
+          <pre class="original">{{ originalResume() }}</pre>
+          <textarea name="edited" rows="20" [(ngModel)]="editedResume"></textarea>
+        </div>
+        <div class="actions">
+          <button (click)="approve()" [disabled]="deciding()">
+            {{ deciding() ? 'מכין הכנה לראיון...' : 'אישור ויצירת קורות חיים מותאמים' }}
+          </button>
+          <button class="secondary" (click)="reject()" [disabled]="deciding()">דחייה</button>
+        </div>
+      </section>
+    }
+  
+    @if (r.status === 'Rejected') {
+      <p class="meta">דחית את ההצעה. קורות החיים לא השתנו.</p>
+    }
+  
+    @if (r.tailoredResumeId) {
+      <p>
+        נוצרו קורות חיים מותאמים:
+        <a [routerLink]="['/resumes', r.tailoredResumeId, 'edit']">לפתיחה ולעריכה</a>
+      </p>
+    }
+  
+    @if (r.interviewPrep; as prep) {
+      <section class="panel">
+        <h2>הכנה לראיון</h2>
+        <h3>על מה לחזור לפני הראיון</h3>
+        <ul>
+          @for (t of prep.focusTopics; track $index) {
+            <li>{{ t }}</li>
+          }
+        </ul>
+        <h3>שאלות צפויות</h3>
+        @for (q of prep.questions; track $index) {
+          <div class="question">
+            <strong>{{ q.question }}</strong>
+            <p class="meta">למה שואלים: {{ q.why }}</p>
+            <p>טיפ: {{ q.tip }}</p>
+          </div>
+        }
+      </section>
+    }
+  }
