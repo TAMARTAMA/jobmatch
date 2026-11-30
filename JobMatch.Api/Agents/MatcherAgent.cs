@@ -1,6 +1,6 @@
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
-
+using System.ClientModel;
 namespace JobMatch.Api.Agents;
 
 public class MatcherAgent
@@ -32,11 +32,29 @@ public class MatcherAgent
             ]);
     }
 
-    public async Task<MatchReport> MatchAsync(int jobPostingId, int resumeId)
+    public async Task<MatchReport> MatchAsync(
+        int jobPostingId,
+        int resumeId)
     {
-        AgentResponse<MatchReport> response = await agent.RunAsync<MatchReport>(
-            $"Match job posting {jobPostingId} with resume {resumeId}.");
+        try
+        {
+            AgentResponse<MatchReport> response =
+                await agent.RunAsync<MatchReport>(
+                    $"Match job posting {jobPostingId} with resume {resumeId}.");
 
-        return response.Result;
+            return response.Result;
+        }
+        catch (ClientResultException ex)
+        {
+            var rawResponse = ex.GetRawResponse();
+
+            Console.WriteLine("===== GEMINI API ERROR =====");
+            Console.WriteLine($"Status: {ex.Status}");
+            Console.WriteLine($"Message: {ex.Message}");
+            Console.WriteLine($"Response: {rawResponse?.Content}");
+            Console.WriteLine("============================");
+
+            throw;
+        }
     }
 }

@@ -1,22 +1,28 @@
+
 using System.ClientModel;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using System.ClientModel.Primitives;
+
 namespace JobMatch.Api.AI;
 
 public static class ChatClientFactory
 {
     public static IChatClient Create(IConfiguration config)
     {
-        var provider = config["AI:Provider"] ?? "OpenAICompatible";
+        var provider = config["AI:Provider"] ?? "Gemini";
+
         var model = config["AI:Model"]
             ?? throw new InvalidOperationException("Missing AI:Model in appsettings.json");
+
         var apiKey = config["AI:ApiKey"]
             ?? throw new InvalidOperationException("Missing AI:ApiKey. Set it with dotnet user-secrets.");
 
         return provider switch
         {
-            // כל ספק שתומך בפרוטוקול של OpenAI: Gemini, Ollama, OpenAI עצמה
+            "Gemini" => new Google.GenAI.Client(apiKey: apiKey)
+                .AsIChatClient(model),
+
             "OpenAICompatible" => new OpenAIClient(
                     new ApiKeyCredential(apiKey),
                     new OpenAIClientOptions
